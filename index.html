@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>LocaleProof · Translation check</title>
+<style>
+:root{--ink:#17283b;--mute:#52677e;--line:#d6dfe8;--accent:#4840b8;--blue:#efefff;--rust:#912f12;--peach:#ffebdd;--green:#006c59;--mint:#daf5ea}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#f3f5f9;font:15px/1.55 system-ui,-apple-system,sans-serif}
+main,nav,footer{width:min(1160px,92%);margin:auto}
+header{background:white;border-bottom:1px solid var(--line)}
+nav,.brand,.top,.tools,.pair,.summary,.under,.footlinks,.card-head,.pill,.metrics,.section-row,.controls{display:flex;align-items:center;gap:12px}
+nav,.top,.tools,.summary,.under,.card-head,.section-row{justify-content:space-between}
+nav{height:68px}
+a{color:var(--accent);text-underline-offset:4px}
+nav a{text-decoration:none;color:var(--mute);font-size:14px;font-weight:600}
+a:hover{text-decoration:underline}
+.brand{letter-spacing:-.8px;font-size:21px;font-weight:760}
+.mark{color:white;background:var(--accent);font:700 16px ui-monospace,monospace;letter-spacing:-2px;padding:10px 11px 10px 9px;border-radius:11px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(30px,3.5vw,45px);line-height:1.09;letter-spacing:-.045em;margin:7px 0 10px}
+h2{font-size:21px;letter-spacing:-.6px}
+p,footer{color:var(--mute)}
+.top{margin:32px 0 24px}
+.overline{color:var(--accent);font-size:11px;font-weight:760;letter-spacing:.13em;text-transform:uppercase}
+button,select{line-height:1.3;font-family:inherit;font-size:14px;font-weight:600;color:inherit;cursor:pointer;border-radius:9px;padding:10px 14px;background:white;border:1px solid var(--line)}
+button:disabled{opacity:.5;cursor:default}
+button:focus-visible,a:focus-visible,textarea:focus-visible,summary:focus-visible,select:focus-visible{outline:3px solid #827aff;outline-offset:3px}
+button:hover:not(:disabled){border-color:#6259d1;color:var(--accent)}
+button.primary{background:var(--accent);color:white;border-color:var(--accent);white-space:nowrap}
+button.primary:hover:not(:disabled){background:#302b92;color:white}
+.summary{background:#192b42;color:white;border-radius:16px;padding:20px 24px;align-items:stretch;gap:25px}
+.metrics{gap:28px;flex:1}
+.pill{letter-spacing:.07em;font-size:13px;font-weight:750;line-height:1;padding:11px 15px;border-radius:30px;color:#832700;background:#ffcfad}
+.pill[data-state=PASS]{color:#00473e;background:#94ebd4}
+.pill[data-state=INVALID]{color:#252c64;background:#c3c5ff}
+.score{font-size:25px;line-height:1.2;letter-spacing:-.7px;font-weight:670}
+.caption{font-size:13px;color:#cad5e2}
+#message{font-size:14px;color:#e2e8f5;max-width:42%;align-self:center;border-left:1px solid #53637a;padding-left:22px;overflow-wrap:anywhere}
+.tools{margin:21px 0 13px;flex-wrap:wrap}
+.controls{gap:5px;flex-wrap:wrap}
+.controls button{background:transparent;border-color:transparent;padding:8px 11px}
+.controls button[aria-pressed=true]{background:#e6e4ff;color:#3c339c;border-color:#c8c5f4}
+.local{font-size:13px;color:var(--green);font-weight:600}
+.local::before{content:"";display:inline-block;width:8px;height:8px;background:#0a8a71;border-radius:50%;margin-right:7px}
+.pair{gap:17px;align-items:stretch}
+.editor{min-width:0;flex:1}
+.editor,#results,.note{border:1px solid var(--line);background:white;border-radius:14px;box-shadow:0 2px 3px #253a5806}
+.card-head{padding:13px 17px;border-bottom:1px solid var(--line);flex-wrap:wrap;gap:4px}
+label{font-weight:700;letter-spacing:-.2px}
+.tag{color:var(--mute);font-size:12px;font-weight:500}
+textarea{width:100%;display:block;background:#fdfdff;border:0;color:#223c59;resize:vertical;padding:13px 16px;min-height:150px;height:242px;line-height:21px;font-family:"SFMono-Regular",Consolas,"Liberation Mono",monospace;font-size:13px;tab-size:2;border-radius:0 0 14px 14px}
+#target{color:#24594e}
+textarea::selection{background:#ffd19c;color:#291901}
+.under{margin:12px 1px 22px;font-size:13px;color:var(--mute)}
+.section-row{padding:15px 18px;flex-wrap:wrap}
+select{padding:7px 10px}
+#results{overflow:hidden}
+.issue{display:grid;grid-template-columns:minmax(180px,1fr) minmax(0,1.9fr) auto;align-items:center;gap:19px;border-top:1px solid #e2e7ee;padding:16px 18px;overflow-wrap:anywhere}
+.issue:hover{background:#f9faff}
+code{font-family:"SFMono-Regular",Consolas,monospace;font-size:13px}
+.path{display:block;font-size:14px;font-weight:650;margin-top:6px;unicode-bidi:isolate;white-space:pre-wrap}
+.type{font-size:12px;font-weight:660;color:var(--rust);background:var(--peach);border-radius:6px;padding:4px 8px}
+.diff{display:flex;gap:9px;align-items:baseline;flex-wrap:wrap}
+.diff code{white-space:pre-wrap;unicode-bidi:isolate}
+.want{color:var(--green)}
+.have{color:var(--rust)}
+.fix{font-size:13px;color:var(--mute);margin-top:4px}
+.jump{font-size:13px;color:var(--accent);padding:8px 10px}
+#empty{padding:20px;border-top:1px solid var(--line);background:var(--mint);color:var(--green)}
+#empty[data-error=true]{background:var(--peach);color:var(--rust)}
+.note{margin:16px 0;padding:16px 19px}
+.note summary{font-weight:650;cursor:pointer}
+.note p{margin-top:8px}
+footer{padding:6px 0 40px;font-size:13px}
+[hidden]{display:none!important}
+@media(max-width:850px){
+.summary{display:block}.metrics{justify-content:space-between;gap:9px}#message{margin-top:14px;padding:12px 0 0;border-left:0;border-top:1px solid #53637a;max-width:none}
+.issue{grid-template-columns:minmax(0,1fr) auto;gap:11px}.issue>div:nth-child(2){grid-row:2;grid-column:1/-1}.pair{flex-direction:column}.editor{width:100%}textarea{height:195px}
+}
+@media(max-width:620px){
+.top{align-items:flex-start;flex-direction:column;margin:22px 0 16px}.summary{padding:15px}.score{font-size:21px}.caption{font-size:12px}.pill{font-size:11px;padding:9px 10px}
+nav{gap:5px;height:59px}.brand{font-size:18px;gap:7px}.mark{padding:8px;font-size:14px}.footlinks{gap:9px}nav a{font-size:13px}.pair{gap:11px}
+.tools{gap:8px;margin-top:14px}.controls button{padding:8px;font-size:13px}.section-row,.issue{padding:13px 12px}select{max-width:100%}.under{margin-bottom:14px}
+h2{font-size:18px}textarea{font-size:16px}
+}
+@media(max-width:490px){nav{height:auto;min-height:60px;flex-wrap:wrap;padding:12px 0}.footlinks{flex-wrap:wrap}.mark{display:none}}
+</style>
+</head>
+<body>
+<header><nav aria-label="Project">
+<div class="brand"><span class="mark" aria-hidden="true">{✓}</span>LocaleProof</div>
+<div class="footlinks"><a href="./preview.html">Layout review</a><a id="guideLink" href="#guide" lang="zh-Hans">中文导读</a><a href="https://github.com/weizechen020420-sketch/localeproof">Source ↗</a></div>
+</nav></header>
+<main>
+<section class="top">
+<div><div class="overline">Release review &nbsp; / &nbsp; Localization</div>
+<h1>Will the translation still work?</h1>
+<p>Compare two JSON catalogs for missing keys, broken variables and format changes.</p></div>
+<button class="primary" id="save" disabled>Download report ↓</button>
+</section>
+<section class="summary" aria-label="Review summary" role="status" aria-live="polite" aria-atomic="true">
+<div class="metrics"><span class="pill" id="state">CHECK</span>
+<div><div class="score" id="rate">—</div><div class="caption">Messages passed</div></div>
+<div><div class="score" id="count">—</div><div class="caption">Issues</div></div></div>
+<div id="message">Enable JavaScript to check the catalogs.</div>
+</section>
+<section aria-label="Input catalogs">
+<div class="tools">
+<div class="controls" role="group" aria-label="Catalog pair">
+<button data-pair="draft" aria-pressed="true">Draft example</button>
+<button data-pair="fixed" aria-pressed="false">Fixed example</button>
+<button data-pair="custom" aria-pressed="false" disabled>My edits</button>
+</div>
+<span class="local">Checked locally in this tab</span>
+</div>
+<div class="pair">
+<div class="editor"><div class="card-head"><label for="source">Source catalog</label><span class="tag" id="from"></span></div>
+<textarea wrap="off" spellcheck="false" autocomplete="off" autocapitalize="off" id="source" aria-describedby="tip"></textarea></div>
+<div class="editor"><div class="card-head"><label for="target">Translation</label><span class="tag" id="to"></span></div>
+<textarea wrap="off" spellcheck="false" autocomplete="off" autocapitalize="off" id="target" aria-describedby="tip"></textarea></div>
+</div>
+<p class="under" id="tip">Paste a pair or edit the examples. Checks run as you type. Your latest edits stay available until reload.</p>
+</section>
+<section id="results" aria-label="Findings">
+<div class="section-row"><h2 id="title">Fix list</h2>
+<select aria-label="Filter by issue type" id="filter"><option value="all">All issues</option></select></div>
+<div id="list"></div>
+<div id="empty" hidden></div>
+</section>
+<details class="note" id="guide" lang="zh-Hans">
+<summary>中文导读 · 如何检查翻译文件</summary>
+<p>点击 Draft example 查看 10 条模拟产品文案。草稿漏掉团队名称、改变了参数顺序、留了空值、缺少一条说明、丢失金额精度，还把收据文字改成了对象。选择问题右侧的按钮，编辑器会定位到对应的翻译行。缺少整条文案时会跳到上一级，方便补入。</p>
+<p>切到 Fixed example 查看修复结果。带名字或明确序号的变量可以换位置，例如把日期放在金额前面。没有序号的 %s 和 %d 按出现顺序取值，交换后可能会把数字填到姓名的位置。工具检查结构和受支持的参数，译文是否自然、含义是否准确仍需人工判断。</p>
+<p>可以直接粘贴自己的两个 JSON 文件，点 Download report 导出检查清单。内容只在当前页面处理。报告包含字段路径和参数名称，分享前注意检查。</p>
+</details>
+<details class="note"><summary>How the checks work</summary>
+<p>The source is the reference. An issue can cover an entire missing branch. A single string can fail several rules. Extra keys can block release even when every source message passes.</p>
+<p>Named and explicitly numbered arguments can move. Implicit printf arguments must keep their original order and precision. Only the documented patterns are checked. Language quality, ICU messages and runtime behavior require separate review.</p>
+<p>Reports contain key paths, token names and text offsets. Review before sharing. <a href="https://github.com/weizechen020420-sketch/localeproof#supported-inputs">Read the format limits</a>.</p>
+</details>
+</main>
+<footer>LocaleProof · Static checks for translation files · Synthetic examples · No external dependencies</footer>
+<script src="./localeproof.js"></script>
+<script src="./examples.js"></script>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const { audit, InputError } = window.LocaleProof;
+const examples = window.LocaleProofExamples;
+const buttons = Array.from(document.querySelectorAll("[data-pair]"));
+const labels = { missing:"Missing key",extra:"Extra key",shape:"Changed structure",empty:"Empty translation",named:"Named or braced token",numbered:"Position or percent",sequential:"Implicit printf" };
+const source=$("source"), target=$("target"), filter=$("filter");
+const pretty = data => JSON.stringify(data,null,2);
+let report=null, edits=null, timer=null, shown=0;
+const make = (name, text, cls) => {
+  const tag=document.createElement(name);
+  if (text !== undefined) tag.textContent=text;
+  if (cls) tag.className=cls;
+  return tag;
+};
+const printable = value => Array.isArray(value) ? value.join("  ") || "none" : value;
+function focusIssue(issue) {
+  for (const [area,loc] of [[source,issue.source],[target,issue.target]]) {
+    area.setSelectionRange(loc.start,loc.end);
+    area.scrollTop=Math.max(0,(loc.line-3)*21);
+    area.scrollLeft=0;
+  }
+  target.focus({preventScroll:true});
+  target.scrollIntoView({block:"center"});
+}
+function draw() {
+  const list=$("list");
+  list.replaceChildren();
+  const items=report ? report.issues.filter(x=>filter.value==="all" || x.kind===filter.value) : [];
+  $("title").textContent=items.length ? "Fix list · "+items.length : "Fix list";
+  function more(){
+    const end=Math.min(items.length,shown+40);
+    for (;shown<end;shown++){
+      const x=items[shown], card=make("div",undefined,"issue");
+      const path=make("div");
+      path.append(make("span",labels[x.kind],"type"),make("code",x.path,"path"));
+      const detail=make("div"), diff=make("div",undefined,"diff");
+      diff.append(make("code","Expected  "+printable(x.expected),"want"),
+                  make("code","Found  "+printable(x.found),"have"));
+      detail.append(diff,make("div",x.fix,"fix"));
+      const jump=make("button",(x.kind==="missing"?"Parent ":"Line ")+x.target.line+" ↗","jump");
+      jump.addEventListener("click",()=>focusIssue(x));
+      card.append(path,detail,jump);list.append(card);
+    }
+    if (shown<items.length) {
+      const button=make("button","Show more");
+      button.addEventListener("click",()=>{button.remove();more();});
+      list.append(button);
+    }
+  }
+  shown=0; more();
+}
+function check(){
+  clearTimeout(timer);
+  let message="";
+  try {
+    report=audit(source.value,target.value);
+  } catch(error) {
+    report=null;
+    message=error instanceof InputError ? error.message : "Check the input format.";
+  }
+  const state=report ? report.status : "INVALID";
+  $("state").dataset.state=state;
+  $("state").textContent=state;
+  $("rate").textContent=report ? report.passed+" / "+report.total : "—";
+  $("count").textContent=report ? report.issues.length : "—";
+  $("save").disabled=!report;
+  $("message").textContent=message || (report.issues.length ?
+    "Check the flagged entries below. Select a line number to jump to the translation." :
+    "All supported checks passed. Review meaning and tone with a fluent reader.");
+  $("empty").hidden=Boolean(report && report.issues.length);
+  $("empty").dataset.error=String(!report);
+  $("empty").textContent=message || "No structural or supported token differences found.";
+  const previous=filter.value;
+  filter.replaceChildren(new Option("All issues","all"));
+  const kinds=new Set(report ? report.issues.map(x=>x.kind) : []);
+  for (const kind of kinds) filter.add(new Option(labels[kind],kind));
+  filter.value=kinds.has(previous)?previous:"all";
+  filter.hidden=!kinds.size;
+  draw();
+}
+function activate(mode) {
+  for (const button of buttons) {
+    button.setAttribute("aria-pressed",String(button.dataset.pair===mode));
+    if (button.dataset.pair==="custom") button.disabled=!edits;
+  }
+  $("from").textContent=mode==="custom"?"Editable":"English · en";
+  $("to").textContent=mode==="custom"?"Editable":"简体中文 · zh-CN";
+}
+for (const button of buttons) {
+  button.addEventListener("click",()=>{
+    const mode=button.dataset.pair;
+    [source.value,target.value]=mode==="custom"?edits:[pretty(examples.source),pretty(examples[mode])];
+    source.scrollTop=target.scrollTop=source.scrollLeft=target.scrollLeft=0;
+    activate(mode);filter.value="all";check();
+  });
+}
+for (const area of [source,target]) area.addEventListener("input",()=>{
+  edits=[source.value,target.value];activate("custom");
+  $("save").disabled=true;clearTimeout(timer);timer=setTimeout(check,150);
+});
+filter.addEventListener("change",draw);
+$("save").addEventListener("click",()=>{
+  if (!report) return;
+  const a=document.createElement("a");
+  const url=URL.createObjectURL(new Blob([pretty(report)+"\n"],{type:"application/json"}));
+  a.href=url;a.download="localeproof-"+report.status.toLowerCase()+".json";
+  document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+$("guideLink").addEventListener("click",()=>{$("guide").open=true;});
+if (location.hash==="#guide") $("guide").open=true;
+buttons[0].click();
+</script>
+</body>
+</html>

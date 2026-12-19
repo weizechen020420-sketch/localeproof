@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>LocaleProof · Layout review</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#17283b;--sub:#51667c;--line:#dae1eb;--purple:#4840b8;--green:#006c59;--rust:#983912}
+body{margin:0;background:#f3f5f9;color:var(--ink);font:15px/1.5 system-ui,-apple-system,sans-serif}
+main,nav{width:min(1140px,93%);margin:auto}
+header{background:white;border-bottom:1px solid var(--line)}
+.row,nav,.stage,.summary,.head{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+nav,.summary,.head{justify-content:space-between}
+nav{min-height:65px;padding:10px 0}
+nav strong{font-size:20px;letter-spacing:-.6px}
+nav b{border-radius:9px;padding:8px;background:var(--purple);color:white;font:700 16px monospace;margin-right:8px}
+a{color:var(--purple);text-underline-offset:4px;font-weight:600}
+button,select{background:white;border:1px solid #b9c6d5;color:var(--ink);border-radius:8px;padding:10px 13px;font:600 14px system-ui;cursor:pointer}
+button{color:white;background:var(--purple);border-color:var(--purple)}
+button:hover{background:#302b92}
+:focus-visible{outline:3px solid #8879f4;outline-offset:3px}
+h1,h2,p{margin:0}
+h1{font-size:clamp(30px,4vw,44px);letter-spacing:-.05em;line-height:1.14;margin:6px 0 10px}
+h2{font-size:18px;letter-spacing:-.5px}
+.eyebrow{margin-top:26px;letter-spacing:.12em;text-transform:uppercase;font-weight:750;font-size:11px;color:var(--purple)}
+p,small{color:var(--sub)}
+.settings,.panel,details,.findings{background:white;border:1px solid var(--line);border-radius:15px}
+.settings{display:grid;grid-template-columns:1fr 1fr 1fr auto;align-items:center;gap:26px;margin-top:22px;padding:18px 22px}
+label{display:block;font-size:13px;font-weight:650}
+select,input{display:block;width:100%;margin-top:7px;accent-color:var(--purple);margin-inline:0}
+input{height:23px;cursor:pointer}
+output{float:right;color:var(--purple);font-variant-numeric:tabular-nums}
+.summary{margin:16px 0;padding:15px 22px;background:#192b42;color:white;border-radius:14px}
+.summary span{font-size:13px;color:#d2dbed}
+.stage{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:stretch}
+.panel{min-width:0;overflow:hidden}
+.head{padding:14px 19px;border-bottom:1px solid var(--line)}
+.chip{color:var(--green);background:#d9f6eb;border-radius:20px;padding:5px 11px;font-size:13px;font-weight:650}
+.chip[data-fail=true]{color:var(--rust);background:#ffebdc}
+.canvas{overflow-x:auto;padding:19px 7px;background:radial-gradient(#d0d8e5 .85px,transparent .85px) 0 0/13px 13px,#f6f8fc}
+.bill{margin:auto;background:white;padding:18px;border:1px solid #ced9e6;border-radius:15px;box-shadow:0 4px 10px #1529610c}
+.billing-brand{display:flex;align-items:center;gap:8px;color:var(--purple);font-size:12px;font-weight:750;text-transform:uppercase;letter-spacing:.1em}
+.logo{width:15px;height:15px;background:linear-gradient(135deg,#6459df 50%,#b3aaff 50%);border-radius:4px}
+.bill [data-field]{display:block;min-width:0;line-height:1.45}
+.bill [data-clipped=true]{outline:2px solid #d15831;outline-offset:2px}
+.bill .title{font-weight:700;letter-spacing:-.02em;font-size:1.18em;margin:15px 0}
+.bill .price{font-size:1.56em;font-weight:700;letter-spacing:-.02em}
+.bill .period{font-size:.89em;color:var(--sub);margin-top:6px}
+.bill .info{margin:16px 0;border-block:1px solid var(--line);padding:13px 0;display:grid;grid-template-columns:40% 57%;gap:3%;align-items:center;font-size:.91em}
+.bill .info span:first-child{color:var(--sub)}
+.bill .date{font-weight:630;text-align:end}
+.bill .action{padding:10px 12px;border-radius:9px;text-align:center;background:var(--purple);color:white;font-weight:650;font-size:.94em}
+.bill .cancel{margin-top:13px;color:var(--purple);text-align:center;font-size:.87em;font-weight:630}
+.bill[dir=rtl] [data-field]{letter-spacing:normal}
+.original [data-field]{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.original .action{width:min(182px,100%);margin-inline:auto}
+.fixed [data-field]{white-space:normal;overflow-wrap:anywhere}
+.fixed .info{grid-template-columns:minmax(0,1fr);gap:4px}
+.fixed .date{text-align:start}
+.explain{padding:13px 18px;font-size:13px;border-top:1px solid var(--line)}
+.findings{margin:16px 0;overflow:hidden}
+.findings h2{padding:15px 20px}
+table{border-collapse:collapse;width:100%;text-align:left;font-size:14px}
+th,td{padding:9px 20px;border-top:1px solid #e3e9ef;overflow-wrap:anywhere}
+th{font-weight:600;color:var(--sub);background:#fafbfe}
+td{font-variant-numeric:tabular-nums}td[data-fail=true]{color:var(--rust);font-weight:650}
+details{padding:15px 20px;margin-bottom:14px}
+summary{font-weight:650;cursor:pointer}
+details p{margin-top:9px}
+footer{margin:12px 0 26px;font-size:13px;color:var(--sub)}
+@media(max-width:920px){.stage{grid-template-columns:minmax(0,1fr)}.settings{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}}
+@media(max-width:560px){.settings{grid-template-columns:1fr;padding:16px}.head,.summary{padding:13px;gap:6px}.head h2{font-size:16px}th,td{padding:10px 8px;font-size:12px}nav{font-size:13px;gap:6px}.row{gap:10px}nav strong{font-size:17px}nav b{display:none}}
+</style>
+</head>
+<body>
+<header><nav><strong><b aria-hidden="true">{✓}</b>LocaleProof</strong><div class="row"><a href="./index.html">JSON checker</a><a href="#guide" id="guideLink" lang="zh-Hans">中文导读</a></div></nav></header>
+<main>
+<div class="eyebrow">Release review &nbsp; / &nbsp; Layout</div>
+<h1>Does the whole message fit?</h1>
+<p>Stress-test a simulated subscription card. The browser measures seven text boxes in each layout.</p>
+<div class="settings">
+<label>Locale<select id="locale">
+<option value="en-US">English · US</option><option value="zh-CN">简体中文 · 中国</option>
+<option value="de-DE" selected>Deutsch · DE</option><option value="ar-EG">العربية · مصر</option>
+</select></label>
+<label>Card width <output for="width" id="widthLabel"></output><input type="range" min="240" max="420" step="10" value="300" id="width"></label>
+<label>Text size <output for="scale" id="scaleLabel"></output><input type="range" min="100" max="180" step="10" value="120" id="scale"></label>
+<button id="export" disabled>Download audit ↓</button>
+</div>
+<div class="summary"><strong id="result" role="status">Enable JavaScript to measure the example.</strong><span id="stamp"></span></div>
+<div class="stage">
+<section class="panel"><div class="head"><h2>Original · Single line</h2><span class="chip" id="before">—</span></div>
+<div class="canvas" tabindex="0" aria-label="Original card preview"><div class="bill original" id="original"></div></div>
+<p class="explain">Fixed action width, a two-column date row and ellipses. Orange outlines identify clipped controls.</p></section>
+<section class="panel"><div class="head"><h2>Revised · Wrapping</h2><span class="chip" id="after">—</span></div>
+<div class="canvas" tabindex="0" aria-label="Revised card preview"><div class="bill fixed" id="fixed"></div></div>
+<p class="explain">Flexible action width, stacked dates and text wrapping. More lines can make this card taller.</p></section>
+</div>
+<section class="findings"><h2>Overflow by control</h2>
+<table><thead><tr><th>Text box</th><th>Original</th><th>Revised</th></tr></thead><tbody id="rows"></tbody></table>
+<p class="explain">Each value is the excess scroll width or height in CSS pixels. The table reports “Fits” when both dimensions fit. A wider preview can scroll inside its frame.</p>
+</section>
+<details id="guide" lang="zh-Hans"><summary>中文导读 · 怎样复现翻译被截断的问题</summary>
+<p>保持默认德语和 300 像素卡片，观察左侧橙框。它表示实际文字尺寸超过显示区域。右侧让按钮自动换行、日期上下排列，比较还有几处被截断。试试切到阿拉伯语，从右往左读，核对数字、日期、币种和对齐方向。</p>
+<p>滑块分别改变卡片宽度和文字大小。下载的 JSON 包含当前语言、尺寸和两版实际测量结果。金额均为虚构样例，每个市场独立设定，没有换汇。页面不发起订阅或扣款。通过检测只表示这几处文字在当前浏览器内没有溢出。</p></details>
+<details><summary>Measurement limits</summary><p>Each locale uses an independent fictional price and a UTC renewal date. No currency conversion takes place. Both layouts use the same strings and writing direction. Controls are inert samples.</p>
+<p>Only the seven labeled text boxes are checked. Measurements use integer DOM dimensions in this browser. Font availability, rounding and zoom can change the result. Review wrapping, mixed-direction text, contrast and meaning separately. This check cannot certify accessibility.</p></details>
+<footer>LocaleProof · Synthetic billing example · No payment or network requests</footer>
+</main>
+<script id="cases">
+"use strict";
+const fields=["title","price","period","renewal","date","action","cancel"];
+const labels=["Heading","Price","Period","Renewal label","Renewal date","Primary action","Secondary action"];
+const markets={
+  "en-US":["ltr","USD",1299.5,"Team subscription","Billed annually","Renewal date","Confirm renewal","Manage payment method"],
+  "de-DE":["ltr","EUR",1199.5,"Teamabonnement","Jährliche Abrechnung","Verlängerungsdatum","Verlängerung bestätigen","Zahlungsmethode verwalten"],
+  "zh-CN":["ltr","CNY",8299.5,"团队订阅","按年计费","续订日期","确认续订","管理付款方式"],
+  "ar-EG":["rtl","EGP",34999.5,"اشتراك الفريق","تُدفع الرسوم سنويًا","تاريخ التجديد","تأكيد تجديد الاشتراك","إدارة طريقة الدفع"]
+};
+function formatCard(locale) {
+  const [dir,currency,amount,title,period,renewal,action,cancel]=markets[locale];
+  const price=new Intl.NumberFormat(locale,{style:"currency",currency}).format(amount);
+  const date=new Intl.DateTimeFormat(locale,{dateStyle:"long",timeZone:"UTC"}).format(new Date("2027-09-18T00:00:00Z"));
+  return {locale,dir,currency,amount,strings:{title,price,period,renewal,date,action,cancel}};
+}
+function measure(box){
+  const excessX=Math.max(0,box.scrollWidth-box.clientWidth);
+  const excessY=Math.max(0,box.scrollHeight-box.clientHeight);
+  return {availableWidth:box.clientWidth,availableHeight:box.clientHeight,
+    scrollWidth:box.scrollWidth,scrollHeight:box.scrollHeight,
+    excessX,excessY,clipped:excessX>0 || excessY>0};
+}
+</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const el=(tag,cls,text)=>{
+  const item=document.createElement(tag);
+  if(cls) item.className=cls;
+  if(text!==undefined)item.textContent=text;
+  return item;
+};
+function render(card,data,width,scale){
+  card.dir=data.dir;
+  card.lang=data.locale;
+  card.style.width=width+"px";
+  card.style.fontSize=(16*scale/100)+"px";
+  const brand=el("div","billing-brand");
+  brand.append(el("span","logo"),el("bdi",null,"Orbit · Demo"));
+  const box=key=>{
+    const text=el("span",key,data.strings[key]);
+    text.dataset.field=key;
+    return text;
+  };
+  const info=el("div","info");
+  info.append(box("renewal"),box("date"));
+  card.replaceChildren(brand,box("title"),box("price"),box("period"),info,box("action"),box("cancel"));
+}
+function inspect(card,badge){
+  const result={height:card.offsetHeight,fields:{},clipped:[]};
+  for(const text of card.querySelectorAll("[data-field]")){
+    const key=text.dataset.field, metric=measure(text);
+    result.fields[key]=metric;
+    text.dataset.clipped=String(metric.clipped);
+    if(metric.clipped)result.clipped.push(key);
+  }
+  const n=result.clipped.length;
+  badge.textContent=n+" / "+fields.length+" clipped";
+  badge.dataset.fail=String(n>0);
+  return result;
+}
+let report;
+function update(){
+  const data=formatCard($("locale").value);
+  const width=Number($("width").value),scale=Number($("scale").value);
+  $("widthLabel").textContent=width+" px";
+  $("scaleLabel").textContent=scale+"%";
+  for (const id of ["original","fixed"])render($(id),data,width,scale);
+  const original=inspect($("original"),$("before")), revised=inspect($("fixed"),$("after"));
+  report={...data,cardWidthCSSPixels:width,textSizePercent:scale,original,revised};
+  $("result").textContent="Clipped text boxes · "+original.clipped.length+" → "+revised.clipped.length;
+  $("stamp").textContent=data.locale+"  /  "+data.dir.toUpperCase()+"  /  Card height "+original.height+" → "+revised.height+" px";
+  $("rows").replaceChildren();
+  for(const [i,key] of fields.entries()){
+    const row=el("tr");
+    row.append(el("td",null,labels[i]));
+    for(const layout of [original,revised]){
+      const metric=layout.fields[key];
+      const overflow=[metric.excessX ? metric.excessX+" px wide" : "",metric.excessY ? metric.excessY+" px high" : ""].filter(Boolean);
+      const cell=el("td",null,overflow.join(" · ") || "Fits");
+      cell.dataset.fail=String(metric.clipped);row.append(cell);
+    }
+    $("rows").append(row);
+  }
+  $("export").disabled=false;
+}
+for(const id of ["width","scale","locale"])$(id).addEventListener("input",update);
+window.addEventListener("resize",update);
+$("export").addEventListener("click",()=>{
+  update();
+  const link=el("a");
+  const url=URL.createObjectURL(new Blob([JSON.stringify(report,null,2)+"\n"],{type:"application/json"}));
+  link.href=url;link.download="layout-"+report.locale+"-"+report.cardWidthCSSPixels+"-"+report.textSizePercent+".json";
+  document.body.append(link);link.click();link.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),1000);
+});
+$("guideLink").addEventListener("click",()=>{$("guide").open=true;});
+if(location.hash==="#guide")$("guide").open=true;
+update();
+if(document.fonts)document.fonts.ready.then(update);
+</script>
+</body>
+</html>
