@@ -2,11 +2,11 @@
 
 [**Try the live checker**](https://weizechen020420-sketch.github.io/localeproof/) · [Layout review](https://weizechen020420-sketch.github.io/localeproof/preview.html) · [中文导读](https://weizechen020420-sketch.github.io/localeproof/#guide) · [Check engine](localeproof.js) · [Tests](test.cjs)
 
-A translation moved a date in front of an amount. Another put a number where the application expects a name. Which change would break the formatter?
+LocaleProof checks translated JSON before it reaches the UI. The browser and the Node CLI share one JavaScript validator for missing keys, unexpected types and changed formatting tokens.
 
-LocaleProof checks whether translated JSON messages preserve keys, structure and supported formatting tokens. The web app and Node CLI use the same JavaScript engine. The examples are synthetic. This is an engineering project.
+In the sample translation, `/workspace/usage` expects a name followed by a credit count. The translation puts `%d` before `%s`, so the formatter reads the name as a number.
 
-## Review a release in one minute
+## Sample translation
 
 1. Open **Draft example**. Four of ten messages pass. The six findings are listed below.
 2. Choose **Named or braced token**, then click the line number. Add `{{team}}` to the invitation in the translation editor. The count updates to five passing messages.
