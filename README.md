@@ -4,7 +4,7 @@
 
 A translation moved a date in front of an amount. Another put a number where the application expects a name. Which change would break the formatter?
 
-LocaleProof checks whether translated JSON messages preserve keys, structure and supported formatting tokens. The web app and Node CLI use the same JavaScript engine. The examples are synthetic. This is an AI-assisted engineering project.
+LocaleProof checks whether translated JSON messages preserve keys, structure and supported formatting tokens. The web app and Node CLI use the same JavaScript engine. The examples are synthetic. This is an engineering project.
 
 ## Review a release in one minute
 
